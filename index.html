@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Membership Pro Dashboard</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background: #eceff1; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); width: 380px; text-align: center; }
+        
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+        
+        button { background: #27ae60; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; margin-top: 10px; }
+        button:hover { background: #219150; }
+
+        /* Stylish Card */
+        #card-output { margin-top: 30px; perspective: 1000px; }
+        .membership-card {
+            width: 350px;
+            height: 200px;
+            background: linear-gradient(135deg, #2c3e50 0%, #000000 100%);
+            color: #f1c40f;
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            display: none;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .chip { width: 40px; height: 30px; background: #d4af37; border-radius: 4px; margin-bottom: 10px; }
+        .card-type { position: absolute; top: 20px; right: 20px; font-size: 18px; font-weight: 900; font-style: italic; color: white; }
+        .card-name { font-size: 20px; margin-top: 10px; color: white; text-transform: uppercase; }
+        .card-no { font-size: 14px; margin-top: 5px; color: #bdc3c7; font-family: 'Courier New', Courier, monospace; }
+        .expiry { position: absolute; bottom: 20px; left: 20px; font-size: 11px; color: white; }
+        .balance { position: absolute; bottom: 20px; right: 20px; font-size: 11px; color: #2ecc71; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Member Registration</h2>
+        <input type="text" id="nameInput" placeholder="Full Name">
+        <input type="text" id="phoneInput" placeholder="Mobile Number (e.g. 03xx...)">
+        <input type="number" id="amountInput" placeholder="Your Balance ($)">
+        
+        <label style="display:block; text-align:left; font-size: 12px; margin-top: 10px;">Select Your Plan:</label>
+        <select id="planSelect">
+            <option value="10">Basic Plan ($10)</option>
+            <option value="20">Pro Plan ($20)</option>
+            <option value="30">Gold Plan ($30)</option>
+        </select>
+
+        <button onclick="processMembership()">Generate Member Card</button>
+        <p id="msg" style="color: #e74c3c; font-size: 13px; font-weight: bold; margin-top: 10px;"></p>
+    </div>
+
+    <div id="card-output">
+        <div class="membership-card" id="memberCard">
+            <div class="chip"></div>
+            <div class="card-type" id="displayPlan">BASIC</div>
+            <div class="card-name" id="displayName">NAME</div>
+            <div class="card-no" id="displayPhone">0000-0000000</div>
+            <div class="expiry">EXPIRY: <span id="displayExpiry">00/00/0000</span></div>
+            <div class="balance">BAL: $<span id="displayBalance">0</span></div>
+        </div>
+    </div>
+
+    <script>
+        // Constructor Updated with Phone
+        function Users(name, phone, amount) {
+            this.fname = name;
+            this.phone = phone;
+            this.amount = amount;
+            this.active = false;
+            this.planName = "";
+            this.expiryDate = "";
+        }
+
+        // Prototype Method Updated for Manual Selection
+        Users.prototype.activatePlan = function(selectedCost) {
+            let planNames = { "10": "BASIC", "20": "PRO", "30": "GOLD" };
+            
+            if (this.amount < selectedCost) {
+                return false; // Paise kam hain
+            }
+
+            this.amount -= selectedCost;
+            this.active = true;
+            this.planName = planNames[selectedCost];
+
+            let date = new Date();
+            date.setDate(date.getDate() + 30);
+            this.expiryDate = date.toDateString();
+            return true;
+        };
+
+        function processMembership() {
+            const name = document.getElementById('nameInput').value;
+            const phone = document.getElementById('phoneInput').value;
+            const amount = parseInt(document.getElementById('amountInput').value);
+            const selectedCost = document.getElementById('planSelect').value;
+            
+            const msg = document.getElementById('msg');
+            const card = document.getElementById('memberCard');
+
+            if (!name || !phone || isNaN(amount)) {
+                msg.innerText = "Please fill all fields correctly!";
+                return;
+            }
+
+            let newUser = new Users(name, phone, amount);
+            let isActivated = newUser.activatePlan(selectedCost);
+
+            if (isActivated) {
+                msg.innerText = "Success! Card Generated.";
+                msg.style.color = "#27ae60";
+                card.style.display = "block";
+                
+                // Update Card UI
+                document.getElementById('displayName').innerText = newUser.fname;
+                document.getElementById('displayPhone').innerText = "PH: " + newUser.phone;
+                document.getElementById('displayPlan').innerText = newUser.planName;
+                document.getElementById('displayExpiry').innerText = newUser.expiryDate;
+                document.getElementById('displayBalance').innerText = newUser.amount;
+            } else {
+                card.style.display = "none";
+                msg.innerText = "Insufficient Balance for this plan!";
+                msg.style.color = "#e74c3c";
+            }
+        }
+    </script>
+</body>
+</html>
